@@ -214,11 +214,19 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 
 initWebApplicationContext方法做了3件事
 
-- 获取spring的根容器rootContext
-- 获取webApplicationContext并根据情况调用onRefresh方法
-- 将webApplicationText设置到ServletContext中
+1. 获取spring的根容器rootContext
+2. 获取webApplicationContext并根据情况调用onRefresh方法
+3. 将webApplicationText设置到ServletContext中
 
+### 获取spring的根容器rootContext
 
+默认情况下spring会将自己的容器设置成ServletContext的属性，默认根容器的key定义在WebApplicationContext中，如下
+
+`String ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE = WebApplicationContext.class.getName() + ".ROOT";`
+
+所有获取根容器只需要用ServleContext的getAttribute就可以了。
+
+`ServletContext#getAttribute()` 
 
 
 
