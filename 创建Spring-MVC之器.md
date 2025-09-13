@@ -153,6 +153,7 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 
 ```java
 	protected WebApplicationContext initWebApplicationContext() {
+                // 获取rootContext
 		WebApplicationContext rootContext =
 				WebApplicationContextUtils.getWebApplicationContext(getServletContext());
 		WebApplicationContext wac = null;
@@ -206,6 +207,15 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 		return wac;
 	}
 ```
+
+initWebApplicationContext方法做了3件事
+
+- 获取spring的根容器rootContext
+- 获取webApplicationContext并根据情况调用onRefresh方法
+- 将webApplicationText设置到ServletContext中
+
+
+
 
 
 
