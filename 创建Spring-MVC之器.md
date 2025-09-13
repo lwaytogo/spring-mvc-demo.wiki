@@ -228,6 +228,13 @@ initWebApplicationContext方法做了3件事
 
 `ServletContext#getAttribute()` 
 
+### 获取webApplicationContext并根据情况调用onRefresh方法
+
+#### 第一种
+
+#### 第二种
+
+#### 第三种
 
 
 
