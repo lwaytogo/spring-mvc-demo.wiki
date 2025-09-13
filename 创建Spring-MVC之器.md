@@ -1,6 +1,6 @@
 ## 1.整体结构介绍
 
-添加参数 contextConfigLocation
+### 添加参数 contextConfigLocation
 
 ```xml
 <web-app>
@@ -16,7 +16,9 @@
 </web-app>
 ```
 
-继承EnvironmentAware 接口，在setEnvironment方法中获取环境变量，从变量中获取xml中的配置
+### 继承EnvironmentAware 接口
+
+> 在setEnvironment方法中获取环境变量，从变量中获取xml中的配置
 
 ```java
 @Controller
@@ -37,7 +39,9 @@ public class GoController implements EnvironmentAware {
 
 ## 2.HttpServletBean
 
-Servlet创建时可以直接调用无参数的init方法，HttpServleBean的init方法如下：
+### HttpServleBean的init方法如下：
+
+Servlet创建时可以直接调用无参数的init方法
 
 ```java
 public abstract class HttpServletBean extends HttpServlet
