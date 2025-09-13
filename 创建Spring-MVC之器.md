@@ -31,9 +31,9 @@ public class GoController implements EnvironmentAware {
 }
 ```
 
-<img width="1629" height="1226" alt="image" src="https://github.com/user-attachments/assets/c8aec511-3a9a-412e-b714-5836be24250a" />
+<img width="829" height="626" alt="image" src="https://github.com/user-attachments/assets/c8aec511-3a9a-412e-b714-5836be24250a" />
 
-<img width="1622" height="805" alt="image" src="https://github.com/user-attachments/assets/d776c4a8-cedc-419a-b755-ba0909b79706" />
+<img width="722" height="405" alt="image" src="https://github.com/user-attachments/assets/d776c4a8-cedc-419a-b755-ba0909b79706" />
 
 
 
