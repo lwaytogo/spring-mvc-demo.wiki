@@ -176,6 +176,7 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 			}
 		}
 		if (wac == null) {
+                        // 当webApplicatonContext已经存在ServletContext中时，通过配置在Servlet中的contextAttribute参数获取
 			// No context instance was injected at construction time -> see if one
 			// has been registered in the servlet context. If one exists, it is assumed
 			// that the parent context (if any) has already been set and that the
@@ -183,11 +184,13 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 			wac = findWebApplicationContext();
 		}
 		if (wac == null) {
+                        // 如果webApplicatonContext还没有创建，则创建一个
 			// No context instance is defined for this servlet -> create a local one
 			wac = createWebApplicationContext(rootContext);
 		}
 
 		if (!this.refreshEventReceived) {
+                        // 当ContextRefreshedEvent事件没有触发时调用该方法，模板方法，可以在子类重写
 			// Either the context is not a ConfigurableApplicationContext with refresh
 			// support or the context injected at construction time had already been
 			// refreshed -> trigger initial onRefresh manually here.
@@ -195,6 +198,7 @@ FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicatio
 		}
 
 		if (this.publishContext) {
+                        // 将ApplicationContext保存到ServletContext中
 			// Publish the context as a servlet context attribute.
 			String attrName = getServletContextAttributeName();
 			getServletContext().setAttribute(attrName, wac);
