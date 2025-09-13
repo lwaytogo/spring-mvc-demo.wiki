@@ -35,5 +35,48 @@ public class GoController implements EnvironmentAware {
 
 <img width="722" height="405" alt="image" src="https://github.com/user-attachments/assets/d776c4a8-cedc-419a-b755-ba0909b79706" />
 
+## 2.HttpServletBean
+
+Servlet创建时可以直接调用无参数的init方法，HttpServleBean的init方法如下：
+
+```java
+public abstract class HttpServletBean extends HttpServlet
+		implements EnvironmentCapable, EnvironmentAware {
+
+	@Override
+	public final void init() throws ServletException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Initializing servlet '" + getServletName() + "'");
+		}
+
+		// Set bean properties from init parameters.
+		try {
+                        // 将Servlet中配置的参数封装到pvs变量中，requiredProperties为必须参数，如果没有配置将抛异常
+			PropertyValues pvs = new ServletConfigPropertyValues(getServletConfig(), this.requiredProperties);
+			BeanWrapper bw = PropertyAccessorFactory.forBeanPropertyAccess(this);
+			ResourceLoader resourceLoader = new ServletContextResourceLoader(getServletContext());
+			bw.registerCustomEditor(Resource.class, new ResourceEditor(resourceLoader, getEnvironment()));
+                        // 模板方法，可以在子类调用，做一些初始化工作。bw代表 DispatcherServlet
+			initBeanWrapper(bw);
+                        // 将配置的初始化值(如contextConfigLocation)设置到DispatcherServlet
+			bw.setPropertyValues(pvs, true);
+		}
+		catch (BeansException ex) {
+			logger.error("Failed to set bean properties on servlet '" + getServletName() + "'", ex);
+			throw ex;
+		}
+
+		// Let subclasses do whatever initialization they like.
+                // 模板方法，子类初始化的入口方法
+		initServletBean();
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Servlet '" + getServletName() + "' configured successfully");
+		}
+	}
+
+}
+```
+
 
 
