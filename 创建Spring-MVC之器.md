@@ -76,6 +76,29 @@ public abstract class HttpServletBean extends HttpServlet
 	}
 
 }
+
+### BeanWapper是什么，怎么用
+
+```java
+@Data
+public class User {
+    private String userName;
+}
+```
+
+```java
+public class BeanWrapperTest {
+
+    public static void main(String[] args) {
+        User user = new User();
+        BeanWrapper bw = PropertyAccessorFactory.forBeanPropertyAccess(user);
+        bw.setPropertyValue("userName", "张三");
+        System.out.println(user.getUserName());
+        PropertyValue value = new PropertyValue("userName", "李四");
+        bw.setPropertyValue(value);
+        System.out.println(user.getUserName());
+    }
+}
 ```
 
 
