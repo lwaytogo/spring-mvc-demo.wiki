@@ -76,6 +76,7 @@ public abstract class HttpServletBean extends HttpServlet
 	}
 
 }
+```
 
 ### BeanWapper是什么，怎么用
 
