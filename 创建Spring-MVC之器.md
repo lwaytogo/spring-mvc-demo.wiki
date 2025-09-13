@@ -106,5 +106,107 @@ public class BeanWrapperTest {
 }
 ```
 
+## 3.FrameworkServlet
+
+### FrameworkServlet的初始化入口方法应该是initServletBean
+
+```java
+public abstract class FrameworkServlet extends HttpServletBean implements ApplicationContextAware {
+	@Override
+	protected final void initServletBean() throws ServletException {
+		getServletContext().log("Initializing Spring FrameworkServlet '" + getServletName() + "'");
+		if (this.logger.isInfoEnabled()) {
+			this.logger.info("FrameworkServlet '" + getServletName() + "': initialization started");
+		}
+		long startTime = System.currentTimeMillis();
+
+		try {
+			this.webApplicationContext = initWebApplicationContext();
+			initFrameworkServlet();
+		}
+		catch (ServletException ex) {
+			this.logger.error("Context initialization failed", ex);
+			throw ex;
+		}
+		catch (RuntimeException ex) {
+			this.logger.error("Context initialization failed", ex);
+			throw ex;
+		}
+
+		if (this.logger.isInfoEnabled()) {
+			long elapsedTime = System.currentTimeMillis() - startTime;
+			this.logger.info("FrameworkServlet '" + getServletName() + "': initialization completed in " +
+					elapsedTime + " ms");
+		}
+	}
+}
+```
+
+核心代码只有两句： 
+
+- 一句用于初始化WebApplicationContext
+- 另一句用于初始化FrameworkServlet,而且initFrameworkServlet方法是模板方法，子类可以覆盖然后再里面做一些初始化工作，但是子类并没有使用它。
+
+### 看一下initWebApplicationContext方法
+
+FrameworkServlet在构建的过程中主要作用就是初始化了WebApplicationContext。
+
+```java
+	protected WebApplicationContext initWebApplicationContext() {
+		WebApplicationContext rootContext =
+				WebApplicationContextUtils.getWebApplicationContext(getServletContext());
+		WebApplicationContext wac = null;
+
+		if (this.webApplicationContext != null) {
+			// A context instance was injected at construction time -> use it
+			wac = this.webApplicationContext;
+			if (wac instanceof ConfigurableWebApplicationContext) {
+				ConfigurableWebApplicationContext cwac = (ConfigurableWebApplicationContext) wac;
+				if (!cwac.isActive()) {
+					// The context has not yet been refreshed -> provide services such as
+					// setting the parent context, setting the application context id, etc
+					if (cwac.getParent() == null) {
+						// The context instance was injected without an explicit parent -> set
+						// the root application context (if any; may be null) as the parent
+						cwac.setParent(rootContext);
+					}
+					configureAndRefreshWebApplicationContext(cwac);
+				}
+			}
+		}
+		if (wac == null) {
+			// No context instance was injected at construction time -> see if one
+			// has been registered in the servlet context. If one exists, it is assumed
+			// that the parent context (if any) has already been set and that the
+			// user has performed any initialization such as setting the context id
+			wac = findWebApplicationContext();
+		}
+		if (wac == null) {
+			// No context instance is defined for this servlet -> create a local one
+			wac = createWebApplicationContext(rootContext);
+		}
+
+		if (!this.refreshEventReceived) {
+			// Either the context is not a ConfigurableApplicationContext with refresh
+			// support or the context injected at construction time had already been
+			// refreshed -> trigger initial onRefresh manually here.
+			onRefresh(wac);
+		}
+
+		if (this.publishContext) {
+			// Publish the context as a servlet context attribute.
+			String attrName = getServletContextAttributeName();
+			getServletContext().setAttribute(attrName, wac);
+			if (this.logger.isDebugEnabled()) {
+				this.logger.debug("Published WebApplicationContext of servlet '" + getServletName() +
+						"' as ServletContext attribute with name [" + attrName + "]");
+			}
+		}
+
+		return wac;
+	}
+```
+
+
 
 
