@@ -230,12 +230,84 @@ initWebApplicationContext方法做了3件事
 
 ### 获取webApplicationContext并根据情况调用onRefresh方法
 
-#### 第一种
+```java
+	protected WebApplicationContext createWebApplicationContext(ApplicationContext parent) {
+                // 获取创建类型
+		Class<?> contextClass = getContextClass();
+		if (this.logger.isDebugEnabled()) {
+			this.logger.debug("Servlet with name '" + getServletName() +
+					"' will try to create custom WebApplicationContext context of class '" +
+					contextClass.getName() + "'" + ", using parent context [" + parent + "]");
+		}
+                // 检查创建类型
+		if (!ConfigurableWebApplicationContext.class.isAssignableFrom(contextClass)) {
+			throw new ApplicationContextException(
+					"Fatal initialization error in servlet with name '" + getServletName() +
+					"': custom WebApplicationContext class [" + contextClass.getName() +
+					"] is not of type ConfigurableWebApplicationContext");
+		}
+                // 具体创建
+		ConfigurableWebApplicationContext wac =
+				(ConfigurableWebApplicationContext) BeanUtils.instantiateClass(contextClass);
 
-#### 第二种
+		wac.setEnvironment(getEnvironment());
+		wac.setParent(parent);
+                // 将设置的contextConfigLocation参数传递给wac，默认传的是WEB-INFO/[ServletName]-Servlet.xml
+		wac.setConfigLocation(getContextConfigLocation());
 
-#### 第三种
+		configureAndRefreshWebApplicationContext(wac);
 
+		return wac;
+	}
+```
 
+```java
+	protected void configureAndRefreshWebApplicationContext(ConfigurableWebApplicationContext wac) {
+		if (ObjectUtils.identityToString(wac).equals(wac.getId())) {
+			// The application context id is still set to its original default value
+			// -> assign a more useful id based on available information
+			if (this.contextId != null) {
+				wac.setId(this.contextId);
+			}
+			else {
+				// Generate default id...
+				wac.setId(ConfigurableWebApplicationContext.APPLICATION_CONTEXT_ID_PREFIX +
+						ObjectUtils.getDisplayString(getServletContext().getContextPath()) + "/" + getServletName());
+			}
+		}
+
+		wac.setServletContext(getServletContext());
+		wac.setServletConfig(getServletConfig());
+		wac.setNamespace(getNamespace());
+                // 添加监听ContextRefreshEvent的监听器
+		wac.addApplicationListener(new SourceFilteringListener(wac, new ContextRefreshListener()));
+
+		// The wac environment's #initPropertySources will be called in any case when the context
+		// is refreshed; do it eagerly here to ensure servlet property sources are in place for
+		// use in any post-processing or initialization that occurs below prior to #refresh
+		ConfigurableEnvironment env = wac.getEnvironment();
+		if (env instanceof ConfigurableWebEnvironment) {
+			((ConfigurableWebEnvironment) env).initPropertySources(getServletContext(), getServletConfig());
+		}
+
+		postProcessWebApplicationContext(wac);
+		applyInitializers(wac);
+		wac.refresh();
+	}
+```
+
+```java
+	private class ContextRefreshListener implements ApplicationListener<ContextRefreshedEvent> {
+
+		@Override
+		public void onApplicationEvent(ContextRefreshedEvent event) {
+			FrameworkServlet.this.onApplicationEvent(event);
+		}
+	}
+	public void onApplicationEvent(ContextRefreshedEvent event) {
+		this.refreshEventReceived = true;
+		onRefresh(event.getApplicationContext());
+	}
+```
 
 
